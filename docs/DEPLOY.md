@@ -1,4 +1,4 @@
-# Deploying graphikardia.com + gk.graphikardia.com on your own server
+# Deploying graphikardia.com + gokula.graphikardia.com on your own server
 
 > **Right now (Dec 2026)** both repos deploy to Vercel. There the sites run in *read-only mode*: everything is visible,
 > but the admin, the contact form inbox and uploads are switched off (the form asks visitors to email instead, or
@@ -10,7 +10,7 @@ The admin lives at **https://graphikardia.com/admin** and manages both sites.
 
 ```
 /srv/sites/graphikardia   → graphikardia.com      (port 3311, includes /admin)
-/srv/sites/gk             → gk.graphikardia.com   (port 3312)
+/srv/sites/gk             → gokula.graphikardia.com   (port 3312)
 /srv/sites/_data          → sites.db + uploads/   (shared, BACK THIS UP)
 ```
 
@@ -40,7 +40,7 @@ Create `.env` in each folder (see `.env.example`):
 |---|---|---|
 | `DATA_DIR` | `/srv/sites/_data` | `/srv/sites/_data` |
 | `SITE_ID` | `graphikardia` | `gk` |
-| `SITE_URL` | `https://graphikardia.com` | `https://gk.graphikardia.com` |
+| `SITE_URL` | `https://graphikardia.com` | `https://gokula.graphikardia.com` |
 | `SMTP_*`, `NOTIFY_TO` | optional, see §6 | same values |
 
 Protect it: `chmod 600 .env`, and `chmod 750 /srv/sites/_data`.
@@ -96,7 +96,7 @@ server {
   location / { proxy_pass http://127.0.0.1:3311; include proxy_params; proxy_set_header X-Forwarded-Host $host; }
 }
 server {
-  server_name gk.graphikardia.com;
+  server_name gokula.graphikardia.com;
   client_max_body_size 2m;
   location /media/ { alias /srv/sites/_data/uploads/; expires 30d; add_header X-Content-Type-Options nosniff; }
   location /admin { return 404; }
@@ -109,7 +109,7 @@ In `/etc/nginx/nginx.conf`, inside `http { }`: `limit_req_zone $binary_remote_ad
 ```bash
 sudo ln -s /etc/nginx/sites-available/sites /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d graphikardia.com -d www.graphikardia.com -d gk.graphikardia.com
+sudo certbot --nginx -d graphikardia.com -d www.graphikardia.com -d gokula.graphikardia.com
 sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable
 ```
 
@@ -144,7 +144,7 @@ sudo /etc/cron.daily/sites-backup     # test it now
 **Restore:** stop the sites, `gunzip -c sites-YYYY-MM-DD.db.gz > /srv/sites/_data/sites.db`, copy `uploads/` back, start the sites.
 
 **Uptime alerts:** both sites answer `/api/health` with `{"ok":true}`. Point a monitor at
-`https://graphikardia.com/api/health` and `https://gk.graphikardia.com/api/health`:
+`https://graphikardia.com/api/health` and `https://gokula.graphikardia.com/api/health`:
 - free hosted: UptimeRobot or Better Stack (email/WhatsApp alert when a check fails), or
 - self-hosted: Uptime Kuma (`docker run -d -p 3001:3001 louislam/uptime-kuma`), ideally on a *different* server.
 
@@ -173,3 +173,12 @@ Your text, videos, résumé and messages are in the database, so code updates ne
 - Google Business Profile for Graphikardia (Bengaluru), with the same name, email and website as the site.
 - Test: https://search.google.com/test/rich-results with both URLs (Organization, FAQ, Person, Video).
 - Test: https://securityheaders.com (should score A).
+
+## Connect gokula.graphikardia.com to the GK site (Vercel project `gk`)
+
+Right now the name is a Cloudflare-proxied record that still serves the old portfolio. To point it at the new site:
+
+1. **Vercel** → project `gk` → Settings → **Domains** → Add `gokula.graphikardia.com`. Vercel shows the record it wants (normally a CNAME to `cname.vercel-dns.com`, or a project-specific value; use exactly what it shows).
+2. **Cloudflare** → graphikardia.com → **DNS** → edit the `gokula` record: type **CNAME**, target as Vercel showed, proxy status **DNS only (grey cloud)**. If `gokula` is attached to a Cloudflare Pages project or Worker, remove it there first (Pages → project → Custom domains).
+3. Back in Vercel, wait for "Valid Configuration" (usually a few minutes). The SSL certificate is issued automatically.
+4. Optional: in Vercel → `gk` → Settings → Environment Variables, set `SITE_URL` = `https://gokula.graphikardia.com` (the code already defaults to it).

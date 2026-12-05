@@ -1,4 +1,4 @@
-/* Shared data layer for graphikardia.com and gk.graphikardia.com.
+/* Shared data layer for graphikardia.com and gokula.graphikardia.com.
  * Both apps point DATA_DIR at the same folder on the server, so one SQLite database
  * and one uploads folder serve both sites. Keep this file identical in both projects. */
 import "server-only";

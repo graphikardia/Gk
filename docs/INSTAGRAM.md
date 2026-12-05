@@ -32,7 +32,7 @@ The **Name** field (up to 64 characters) is searchable; the bio mostly isn't. Pu
 | Name | `GK · Geetha Gokula P · Creative Lead` |
 | Category | Creator → Video Creator, or Digital Creator |
 | Bio (≤150) | `Creative Lead & digital storyteller 🎬` ↵ `Reels · Social · Ads · Brand` ↵ `Founder @graphikardia · Bengaluru` ↵ `The Director's Cut ↓` |
-| Link | `https://gk.graphikardia.com` plus extra links: Studio, LinkedIn |
+| Link | `https://gokula.graphikardia.com` plus extra links: Studio, LinkedIn |
 | Contact button | Email: hello@graphikardia.com |
 
 **Cross-link (entity signals):** each bio mentions the other account; each website links to its

@@ -89,6 +89,22 @@ export async function commit(repo: string, changes: Change[], message: string): 
   }
 }
 
+/** Large uploads arrive in pieces (Vercel accepts ~4.5 MB per request). Each piece is stored as a loose
+ * git object (no commit, so no rebuild) and joined on the final request. */
+export async function putPiece(repo: string, buf: Buffer): Promise<string> {
+  const r = await gh<{ sha: string }>(`/repos/${repo}/git/blobs`, { method: "POST", body: JSON.stringify({ content: buf.toString("base64"), encoding: "base64" }) });
+  return r.sha;
+}
+export async function getPiece(repo: string, sha: string): Promise<Buffer> {
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw Object.assign(new Error("bad piece"), { status: 400 });
+  const res = await fetch(`${API}/repos/${repo}/git/blobs/${sha}`, {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: "application/vnd.github.raw", "X-GitHub-Api-Version": "2022-11-28" },
+  });
+  if (!res.ok) throw Object.assign(new Error(`GitHub ${res.status}`), { status: res.status });
+  return Buffer.from(await res.arrayBuffer());
+}
+
 /** A file in a public repo, for previews in the admin before Vercel has finished rebuilding. */
 export const rawUrl = (repo: string, publicPath: string) => `https://raw.githubusercontent.com/${repo}/${BRANCH}/public${publicPath}`;
 

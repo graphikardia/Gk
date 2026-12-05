@@ -8,7 +8,7 @@ The admin saves every change as a commit to GitHub, and Vercel republishes the s
 | Same for the GK site, plus the résumé | `graphikardia/Gk` → `content/site.json`, `public/uploads/` |
 | Contact-form messages (both sites) | `graphikardia/site-inbox` (**private**, already created) |
 
-Uploads are limited to **4 MB** each on Vercel: upload short preview loops (6–10 seconds) and covers, not full-length videos.
+Uploads on Vercel: videos up to **40 MB**, images 12 MB, résumé PDF 15 MB. Short clips (6–10 second loops) load fastest for visitors; keep full-length videos on Instagram or YouTube.
 
 Total time: about 10 minutes, once.
 

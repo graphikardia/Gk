@@ -57,6 +57,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "The form is taking a short break. Please email hello@graphikardia.com and we'll reply within a working day." }, { status: 503 });
   }
   addMessage(m);
-  void notify(`New enquiry (${SITE === "gk" ? "gk.graphikardia.com" : "graphikardia.com"}) from ${m.name}`, `${m.name} <${m.email}>\n${m.org}\nTopic: ${m.topic}\n\n${m.message}`);
+  void notify(`New enquiry (${SITE === "gk" ? "gokula.graphikardia.com" : "graphikardia.com"}) from ${m.name}`, `${m.name} <${m.email}>\n${m.org}\nTopic: ${m.topic}\n\n${m.message}`);
   return NextResponse.json({ ok: true });
 }

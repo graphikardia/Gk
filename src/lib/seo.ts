@@ -1,6 +1,6 @@
 import type { GkContent } from "@/data/content";
 
-export const SITE_URL = process.env.SITE_URL || "https://gk.graphikardia.com";
+export const SITE_URL = process.env.SITE_URL || "https://gokula.graphikardia.com";
 
 /** Person ↔ Organization ↔ WebSite ↔ ProfilePage ↔ FAQ, one connected entity graph for search and AI engines. */
 export function personGraph(c: GkContent, reels: { title: string; poster: string; src: string }[]) {
