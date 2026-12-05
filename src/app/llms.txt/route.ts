@@ -14,7 +14,7 @@ export function GET() {
 ${c.logline}
 
 ## Career
-${c.clips.map((k) => `- ${k.inTC} to ${k.outTC}: ${k.role}, ${k.org} (${k.where}). ${k.cut}`).join("\n")}
+${c.clips.map((k) => `- ${k.outTC ? `${k.inTC} to ${k.outTC}` : k.inTC}: ${k.role}, ${k.org} (${k.where}). ${k.cut}`).join("\n")}
 
 ## Skills
 ${c.craft.map((k) => `- ${k.t}: ${k.d}`).join("\n")}

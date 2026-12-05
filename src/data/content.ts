@@ -63,22 +63,22 @@ export const clips: Clip[] = [
     markers: ["+23% patient inflow", "+25% digital engagement", "24-hour turnaround"],
   },
   {
-    inTC: "2024",
-    outTC: "Now",
-    role: "Founder & Managing Director",
-    org: "Graphikardia",
-    where: "Bengaluru",
-    cut: "Leading strategy and creative direction for the studio. For Dr. Darshana: a 90-day plan that doubled account visibility and held a benchmark of 4,000+ views per video.",
-    markers: ["12k → 24k views in 90 days", "+40% unique reach", "4,000+ views per video"],
-  },
-  {
     inTC: "2026",
-    outTC: "Now",
+    outTC: "",
     role: "Social Media Manager",
     org: "Koshys Group of Institutions",
     where: "Bengaluru",
     cut: "Owning the social voice of a group of institutions: content strategy, campaigns, community and admissions-season storytelling.",
     markers: ["Content strategy", "Brand management", "Campaign analytics"],
+  },
+  {
+    inTC: "2024",
+    outTC: "Present",
+    role: "Founder & Managing Director",
+    org: "Graphikardia",
+    where: "Bengaluru",
+    cut: "Leading strategy and creative direction for the studio. For Dr. Darshana: a 90-day plan that doubled account visibility and held a benchmark of 4,000+ views per video.",
+    markers: ["12k → 24k views in 90 days", "+40% unique reach", "4,000+ views per video"],
   },
 ];
 

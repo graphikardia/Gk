@@ -165,7 +165,7 @@ export function TheEdit() {
           <article key={c.org + c.inTC} className={`clip ${i === active ? "on" : ""}`}>
             <div className="clip-bar mono">
               <span>V1 · CLIP {String(i + 1).padStart(2, "0")}</span>
-              <span>{c.inTC} → {c.outTC}</span>
+              <span>{c.outTC ? `${c.inTC} → ${c.outTC}` : c.inTC}</span>
             </div>
             <div className="clip-wave" aria-hidden>
               {Array.from({ length: 48 }).map((_, k) => (
