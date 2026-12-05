@@ -4,6 +4,7 @@ import { defaults } from "@/data/content";
 import { getContent } from "@/lib/store";
 import { SITE_URL } from "@/lib/seo";
 import { Analytics } from "@/components/Analytics";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 const display = Syne({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--f-display" });
@@ -30,7 +31,10 @@ export const viewport: Viewport = { themeColor: "#f2ece1" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${display.variable} ${serif.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         {children}
         <Analytics />

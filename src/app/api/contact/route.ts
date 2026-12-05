@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { addMessage, allow, hashIp, READONLY, type Site } from "@/lib/store";
 import { clientIp, sameOrigin } from "@/lib/http";
 import { notify } from "@/lib/notify";
+import { inboxAdd } from "@/lib/github";
 
 export const runtime = "nodejs";
 const SITE: Site = (process.env.SITE_ID as Site) || "graphikardia";
@@ -36,6 +37,18 @@ export async function POST(req: Request) {
   };
   if (m.name.length < 2 || !EMAIL.test(m.email) || m.message.length < 10) {
     return NextResponse.json({ ok: false, error: "Please add your name, a valid email and a short message." }, { status: 422 });
+  }
+  if (READONLY && process.env.GITHUB_TOKEN) {
+    // On Vercel with GitHub connected: save to the private inbox repo, then email if set up.
+    try {
+      const { ip_hash: _ip, ...rest } = m;
+      void _ip;
+      await inboxAdd(rest);
+      void notify(`New enquiry (${SITE === "gk" ? "GK site" : "graphikardia.com"}) from ${m.name}`, `${m.name} <${m.email}>\n${m.org}\nTopic: ${m.topic}\n\n${m.message}`);
+      return NextResponse.json({ ok: true });
+    } catch (e) {
+      console.error("inbox save failed", e);
+    }
   }
   if (READONLY) {
     // No permanent storage on this host: deliver by email, or ask the visitor to email directly.

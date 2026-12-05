@@ -7,20 +7,21 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${stats}`.trim(),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://www.instagram.com",
-  "media-src 'self' blob:",
+  "img-src 'self' data: blob: https://www.instagram.com https://raw.githubusercontent.com",
+  "media-src 'self' blob: https://raw.githubusercontent.com",
   "font-src 'self'",
   `connect-src 'self' ${stats}`.trim(),
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
-  "upgrade-insecure-requests",
+  // Local testing over plain http (e.g. from a phone on the same Wi-Fi) needs this off. Never set ALLOW_HTTP on the live server.
+  ...(process.env.ALLOW_HTTP === "true" ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const security = [
   { key: "Content-Security-Policy", value: csp },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  ...(process.env.ALLOW_HTTP === "true" ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

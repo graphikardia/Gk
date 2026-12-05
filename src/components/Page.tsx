@@ -1,3 +1,5 @@
+import { ThemeToggle } from "./ThemeToggle";
+
 /** Frame for GK's inner pages (case studies, privacy): same cream/ink film look, no heavy motion. */
 export function PageShell({ crumb, children }: { crumb: string; children: React.ReactNode }) {
   return (
@@ -8,7 +10,7 @@ export function PageShell({ crumb, children }: { crumb: string; children: React.
           <img src="/brand/gk-mark.svg" alt="" width={34} height={34} /> Geetha Gokula P
         </a>
         <span>{crumb}</span>
-        <a href="/#post" className="sp-cta">Work with GK →</a>
+        <span className="sp-right"><ThemeToggle /><a href="/#post" className="sp-cta">Work with GK →</a></span>
       </header>
       {children}
       <footer className="sp-foot mono">

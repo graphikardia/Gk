@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { scenes } from "@/data/content";
+import { ThemeToggle } from "./ThemeToggle";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -192,6 +193,7 @@ export function Timeline() {
         <div ref={head} className="tl-head" />
       </div>
       <span className="tl-scene mono">{scenes.find((s) => s.id === active)?.label}</span>
+      <ThemeToggle />
     </div>
   );
 }

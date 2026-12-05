@@ -6,11 +6,12 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import bundle from "../../content/site.json";
 
 export type Site = "graphikardia" | "gk";
 export const SITES: Site[] = ["graphikardia", "gk"];
 
-export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(process.cwd(), ".data"));
+export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), ".data"));
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 
 let db: DatabaseSync | null = null;
@@ -18,6 +19,35 @@ let db: DatabaseSync | null = null;
 /** Read-only hosting (Vercel and similar, no writable disk): the site runs from the built-in content
  *  in an in-memory database; admin, contact storage and uploads switch off until it runs on your server. */
 export const READONLY = (!!process.env.VERCEL && !process.env.DATA_DIR) || process.env.READONLY === "true";
+
+/** On a host without a disk (Vercel), the admin saves by committing to GitHub. This is on when the keys are set. */
+export const GITHUB_MODE = READONLY && !!process.env.GITHUB_TOKEN;
+
+/** What the admin last committed to this site's repo (content/site.json), loaded at build time. */
+export type Bundle = {
+  site: Site;
+  content: Record<string, unknown> | null;
+  videos: { id: number; title: string; tag: string; src: string; poster: string; visible: number }[];
+  files: Record<string, { path: string; name: string; size: number; updated_at: number }>;
+};
+
+function seedFromBundle(d: DatabaseSync) {
+  const b = bundle as unknown as Bundle;
+  if (b.content) d.prepare("INSERT OR REPLACE INTO content (site, json, updated_at) VALUES (?, ?, ?)").run(b.site, JSON.stringify(b.content), Date.now());
+  if (b.videos?.length) {
+    const ins = d.prepare("INSERT INTO videos (id, site, title, tag, src, poster, position, visible, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    b.videos.forEach((v, i) => ins.run(v.id, b.site, v.title, v.tag, v.src, v.poster, i, v.visible, Date.now()));
+  }
+  if (Array.isArray(b.videos)) d.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, '1')").run(`seeded_videos_${b.site}`);
+  for (const [key, f] of Object.entries(b.files || {})) {
+    d.prepare("INSERT OR REPLACE INTO files (key, path, name, size, updated_at) VALUES (?, ?, ?, ?, ?)").run(key, f.path, f.name, f.size, f.updated_at);
+  }
+  // Admin login on a disk-less host comes from encrypted environment variables (see `npm run admin:vercel`).
+  const { ADMIN_EMAIL, ADMIN_PASSWORD_HASH, ADMIN_TOTP_SECRET } = process.env;
+  if (ADMIN_EMAIL && ADMIN_PASSWORD_HASH && ADMIN_TOTP_SECRET) {
+    d.prepare("INSERT OR REPLACE INTO admin (id, email, pass_hash, totp_secret, totp_last_step, updated_at) VALUES (1, ?, ?, ?, 0, ?)").run(ADMIN_EMAIL.toLowerCase(), ADMIN_PASSWORD_HASH, ADMIN_TOTP_SECRET, Date.now());
+  }
+}
 
 export function getDb() {
   if (db) return db;
@@ -48,6 +78,7 @@ export function getDb() {
     CREATE INDEX IF NOT EXISTS hits_bucket ON hits(bucket, ts);
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   `);
+  if (READONLY) seedFromBundle(db);
   return db;
 }
 
@@ -310,7 +341,22 @@ export function setPassword(pw: string) {
 const SESSION_HOURS = 12;
 const tokenHash = (t: string) => createHash("sha256").update(t).digest("hex");
 
+/* Disk-less hosts run several copies of the app, so a session can't live in one copy's memory.
+ * There, the cookie itself carries the expiry, signed with SESSION_SECRET (changing that secret signs everyone out). */
+function signed(payload: string) {
+  const key = process.env.SESSION_SECRET || "";
+  return createHmac("sha256", key).update(payload).digest("base64url");
+}
+function statelessOk() {
+  return (process.env.SESSION_SECRET || "").length >= 32;
+}
+
 export function createSession(ipHash: string) {
+  if (READONLY) {
+    if (!statelessOk()) throw new Error("SESSION_SECRET (32+ characters) is not set");
+    const payload = Buffer.from(JSON.stringify({ exp: now() + SESSION_HOURS * 3600e3, n: randomBytes(8).toString("hex") })).toString("base64url");
+    return { token: `${payload}.${signed(payload)}`, maxAge: SESSION_HOURS * 3600 };
+  }
   const token = randomBytes(32).toString("base64url");
   getDb().prepare("DELETE FROM sessions WHERE expires_at < ?").run(now());
   getDb().prepare("INSERT INTO sessions (token_hash, created_at, expires_at, ip_hash) VALUES (?, ?, ?, ?)").run(tokenHash(token), now(), now() + SESSION_HOURS * 3600e3, ipHash);
@@ -319,6 +365,19 @@ export function createSession(ipHash: string) {
 
 export function sessionValid(token: string | undefined) {
   if (!token) return false;
+  if (READONLY) {
+    if (!statelessOk()) return false;
+    const [payload, sig] = token.split(".");
+    if (!payload || !sig) return false;
+    const want = Buffer.from(signed(payload));
+    const got = Buffer.from(sig);
+    if (want.length !== got.length || !timingSafeEqual(want, got)) return false;
+    try {
+      return JSON.parse(Buffer.from(payload, "base64url").toString()).exp > now();
+    } catch {
+      return false;
+    }
+  }
   const row = getDb().prepare("SELECT expires_at FROM sessions WHERE token_hash = ?").get(tokenHash(token)) as { expires_at: number } | undefined;
   return !!row && row.expires_at > now();
 }

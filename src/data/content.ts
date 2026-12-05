@@ -215,7 +215,7 @@ export const privacy = {
   title: "Privacy",
   updated: "5 December 2026",
   sections: [
-    { h: "What this site collects", p: "If you use the contact form: your name, email, organisation (optional), topic and message, used only to reply to you. To stop spam, a one-way scrambled code of your IP address is kept, never the address itself. The site sets no advertising or tracking cookies." },
+    { h: "What this site collects", p: "If you use the contact form: your name, email, organisation (optional), topic and message, used only to reply to you. To stop spam, a one-way scrambled code of your IP address is kept, never the address itself. The site sets no advertising or tracking cookies; your browser only remembers, on your own device, whether you chose the light or dark theme." },
     { h: "Who sees it", p: "Messages are stored on the server that runs this site, or delivered to hello@graphikardia.com, and are read only by Geetha Gokula P / Graphikardia. They are never sold or shared, except where the law requires it." },
     { h: "How long", p: "Up to 24 months after the last contact. Ask at any time and your message is deleted." },
     { h: "Your rights", p: "Ask for a copy, a correction or deletion by emailing hello@graphikardia.com; you'll get a reply within 30 days. This follows India's Digital Personal Data Protection Act 2023 and, where it applies, the GDPR. The full studio policy is at graphikardia.com/privacy." },
