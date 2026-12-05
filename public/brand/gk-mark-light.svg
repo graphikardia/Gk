@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="GK">
+  <title>GK — Geetha Gokula P</title>
+  <g stroke="#f2ece1" stroke-width="3" stroke-linecap="square">
+    <path d="M4 15V4h11M49 4h11v11M60 49v11H49M15 60H4V49"/>
+  </g>
+  <g stroke="#f2ece1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30.2 23.4A10.6 10.6 0 1 0 31.6 34.4H24.6"/>
+    <path d="M38.4 20.6v22.8"/>
+    <path d="M50.4 20.6 39.8 32l10.6 11.4"/>
+  </g>
+  <path d="M51 49.5v6.4l5.2-3.2z" fill="#ff8a00"/>
+</svg>
